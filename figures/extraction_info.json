@@ -1,0 +1,14 @@
+{
+  "edus2 RUQ, free fluid": {
+    "external": 1,
+    "ccomp": 209,
+    "ccomp_pos": 0,
+    "candidates": 3
+  },
+  "FASH pelvis, ascites": {
+    "external": 1,
+    "ccomp": 146,
+    "ccomp_pos": 1,
+    "candidates": 6
+  }
+}

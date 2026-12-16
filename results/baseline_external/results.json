@@ -1,0 +1,371 @@
+{
+  "config": {
+    "contours": "external",
+    "fold_angle": false,
+    "stride": 5,
+    "max_train": 40000
+  },
+  "n_videos": 19,
+  "clip_labels": {
+    "positive": 8,
+    "negative": 11
+  },
+  "region_counts": {
+    "negative": 1534,
+    "positive": 0
+  },
+  "video_info": {
+    "edus2_FAST_RUQ_neg.mp4": {
+      "fps": 12.0,
+      "width": 580,
+      "height": 480,
+      "frames": 360
+    },
+    "edus2_FAST_RUQ_neg_2.mp4": {
+      "fps": 12.0,
+      "width": 580,
+      "height": 480,
+      "frames": 360
+    },
+    "edus2_FAST_RUQ_positive_abdominal_fluid_.mp4": {
+      "fps": 30.0,
+      "width": 580,
+      "height": 480,
+      "frames": 450
+    },
+    "edus2_FAST_RUQ_Positive_Small_Free_Fluid.mp4": {
+      "fps": 30.0,
+      "width": 580,
+      "height": 480,
+      "frames": 450
+    },
+    "edus2_FAST_LUQ_positive_free_fluid.mp4": {
+      "fps": 30.0,
+      "width": 580,
+      "height": 480,
+      "frames": 450
+    },
+    "edus2_FAST_pelvis_positive_free_fluid.mp4": {
+      "fps": 30.0,
+      "width": 580,
+      "height": 480,
+      "frames": 450
+    },
+    "edus2_NDIUP_External_Longitudinal.mp4": {
+      "fps": 30.0,
+      "width": 580,
+      "height": 480,
+      "frames": 450
+    },
+    "edus2_NDIUP_External_Transverse.mp4": {
+      "fps": 30.0,
+      "width": 580,
+      "height": 480,
+      "frames": 450
+    },
+    "edus2_NDIUP_FF_long.mp4": {
+      "fps": 15.0,
+      "width": 580,
+      "height": 480,
+      "frames": 450
+    },
+    "edus2_NDIUP_FF_trans.mp4": {
+      "fps": 15.0,
+      "width": 580,
+      "height": 480,
+      "frames": 450
+    },
+    "edus2_AAA_neg.mp4": {
+      "fps": 30.0,
+      "width": 580,
+      "height": 480,
+      "frames": 450
+    },
+    "edus2_AAA_pos.mp4": {
+      "fps": 15.0,
+      "width": 580,
+      "height": 480,
+      "frames": 450
+    },
+    "edus2_Hydronephrosis_neg_lt.mp4": {
+      "fps": 30.0,
+      "width": 580,
+      "height": 480,
+      "frames": 450
+    },
+    "edus2_Hydronephrosis_pos_rt.mp4": {
+      "fps": 30.0,
+      "width": 580,
+      "height": 480,
+      "frames": 450
+    },
+    "fash_S5.mp4": {
+      "fps": 29.44971694971695,
+      "width": 352,
+      "height": 240,
+      "frames": 283
+    },
+    "fash_S8.mp4": {
+      "fps": 29.97002997002997,
+      "width": 352,
+      "height": 240,
+      "frames": 314
+    },
+    "fash_S3.mp4": {
+      "fps": 15.282730514518594,
+      "width": 352,
+      "height": 240,
+      "frames": 308
+    },
+    "fash_S6.mp4": {
+      "fps": 29.872724677919482,
+      "width": 352,
+      "height": 240,
+      "frames": 307
+    },
+    "fash_S7.mp4": {
+      "fps": 29.521376826766048,
+      "width": 352,
+      "height": 240,
+      "frames": 329
+    }
+  },
+  "E1_random_region_split": {
+    "note": "only one class in rule labels; SVM not trained",
+    "counts": {
+      "negative": 1534,
+      "positive": 0
+    }
+  },
+  "E2_E3_leave_one_video_out": {
+    "table": [
+      {
+        "file": "edus2_FAST_RUQ_neg.mp4",
+        "label": 0,
+        "view": "RUQ",
+        "frames": 72,
+        "regions": 72,
+        "rule_positive_regions": 0,
+        "rule_positive_frames": 0,
+        "rule_video_positive": 0,
+        "svm_note": "skipped (one class in training data or no regions)"
+      },
+      {
+        "file": "edus2_FAST_RUQ_neg_2.mp4",
+        "label": 0,
+        "view": "RUQ",
+        "frames": 72,
+        "regions": 72,
+        "rule_positive_regions": 0,
+        "rule_positive_frames": 0,
+        "rule_video_positive": 0,
+        "svm_note": "skipped (one class in training data or no regions)"
+      },
+      {
+        "file": "edus2_FAST_RUQ_positive_abdominal_fluid_.mp4",
+        "label": 1,
+        "view": "RUQ",
+        "frames": 90,
+        "regions": 90,
+        "rule_positive_regions": 0,
+        "rule_positive_frames": 0,
+        "rule_video_positive": 0,
+        "svm_note": "skipped (one class in training data or no regions)"
+      },
+      {
+        "file": "edus2_FAST_RUQ_Positive_Small_Free_Fluid.mp4",
+        "label": 1,
+        "view": "RUQ",
+        "frames": 90,
+        "regions": 90,
+        "rule_positive_regions": 0,
+        "rule_positive_frames": 0,
+        "rule_video_positive": 0,
+        "svm_note": "skipped (one class in training data or no regions)"
+      },
+      {
+        "file": "edus2_FAST_LUQ_positive_free_fluid.mp4",
+        "label": 1,
+        "view": "LUQ",
+        "frames": 90,
+        "regions": 90,
+        "rule_positive_regions": 0,
+        "rule_positive_frames": 0,
+        "rule_video_positive": 0,
+        "svm_note": "skipped (one class in training data or no regions)"
+      },
+      {
+        "file": "edus2_FAST_pelvis_positive_free_fluid.mp4",
+        "label": 1,
+        "view": "pelvis",
+        "frames": 90,
+        "regions": 90,
+        "rule_positive_regions": 0,
+        "rule_positive_frames": 0,
+        "rule_video_positive": 0,
+        "svm_note": "skipped (one class in training data or no regions)"
+      },
+      {
+        "file": "edus2_NDIUP_External_Longitudinal.mp4",
+        "label": 0,
+        "view": "pelvis (transabdominal)",
+        "frames": 90,
+        "regions": 90,
+        "rule_positive_regions": 0,
+        "rule_positive_frames": 0,
+        "rule_video_positive": 0,
+        "svm_note": "skipped (one class in training data or no regions)"
+      },
+      {
+        "file": "edus2_NDIUP_External_Transverse.mp4",
+        "label": 0,
+        "view": "pelvis (transabdominal)",
+        "frames": 90,
+        "regions": 90,
+        "rule_positive_regions": 0,
+        "rule_positive_frames": 0,
+        "rule_video_positive": 0,
+        "svm_note": "skipped (one class in training data or no regions)"
+      },
+      {
+        "file": "edus2_NDIUP_FF_long.mp4",
+        "label": 1,
+        "view": "pelvis (transabdominal)",
+        "frames": 90,
+        "regions": 90,
+        "rule_positive_regions": 0,
+        "rule_positive_frames": 0,
+        "rule_video_positive": 0,
+        "svm_note": "skipped (one class in training data or no regions)"
+      },
+      {
+        "file": "edus2_NDIUP_FF_trans.mp4",
+        "label": 1,
+        "view": "pelvis (transabdominal)",
+        "frames": 90,
+        "regions": 90,
+        "rule_positive_regions": 0,
+        "rule_positive_frames": 0,
+        "rule_video_positive": 0,
+        "svm_note": "skipped (one class in training data or no regions)"
+      },
+      {
+        "file": "edus2_AAA_neg.mp4",
+        "label": 0,
+        "view": "aorta",
+        "frames": 90,
+        "regions": 90,
+        "rule_positive_regions": 0,
+        "rule_positive_frames": 0,
+        "rule_video_positive": 0,
+        "svm_note": "skipped (one class in training data or no regions)"
+      },
+      {
+        "file": "edus2_AAA_pos.mp4",
+        "label": 0,
+        "view": "aorta (aneurysm)",
+        "frames": 90,
+        "regions": 90,
+        "rule_positive_regions": 0,
+        "rule_positive_frames": 0,
+        "rule_video_positive": 0,
+        "svm_note": "skipped (one class in training data or no regions)"
+      },
+      {
+        "file": "edus2_Hydronephrosis_neg_lt.mp4",
+        "label": 0,
+        "view": "kidney",
+        "frames": 90,
+        "regions": 90,
+        "rule_positive_regions": 0,
+        "rule_positive_frames": 0,
+        "rule_video_positive": 0,
+        "svm_note": "skipped (one class in training data or no regions)"
+      },
+      {
+        "file": "edus2_Hydronephrosis_pos_rt.mp4",
+        "label": 0,
+        "view": "kidney (hydronephrosis)",
+        "frames": 90,
+        "regions": 90,
+        "rule_positive_regions": 0,
+        "rule_positive_frames": 0,
+        "rule_video_positive": 0,
+        "svm_note": "skipped (one class in training data or no regions)"
+      },
+      {
+        "file": "fash_S5.mp4",
+        "label": 1,
+        "view": "RUQ (Morison pouch; ascites)",
+        "frames": 57,
+        "regions": 57,
+        "rule_positive_regions": 0,
+        "rule_positive_frames": 0,
+        "rule_video_positive": 0,
+        "svm_note": "skipped (one class in training data or no regions)"
+      },
+      {
+        "file": "fash_S8.mp4",
+        "label": 1,
+        "view": "pelvis (pouch of Douglas; ascites)",
+        "frames": 63,
+        "regions": 63,
+        "rule_positive_regions": 0,
+        "rule_positive_frames": 0,
+        "rule_video_positive": 0,
+        "svm_note": "skipped (one class in training data or no regions)"
+      },
+      {
+        "file": "fash_S3.mp4",
+        "label": 0,
+        "view": "liver hilum (enlarged lymph nodes)",
+        "frames": 62,
+        "regions": 62,
+        "rule_positive_regions": 0,
+        "rule_positive_frames": 0,
+        "rule_video_positive": 0,
+        "svm_note": "skipped (one class in training data or no regions)"
+      },
+      {
+        "file": "fash_S6.mp4",
+        "label": 0,
+        "view": "liver (amebic abscess)",
+        "frames": 62,
+        "regions": 62,
+        "rule_positive_regions": 0,
+        "rule_positive_frames": 0,
+        "rule_video_positive": 0,
+        "svm_note": "skipped (one class in training data or no regions)"
+      },
+      {
+        "file": "fash_S7.mp4",
+        "label": 0,
+        "view": "spleen (micro-abscesses)",
+        "frames": 66,
+        "regions": 66,
+        "rule_positive_regions": 0,
+        "rule_positive_frames": 0,
+        "rule_video_positive": 0,
+        "svm_note": "skipped (one class in training data or no regions)"
+      }
+    ],
+    "video_rules_vs_clip_labels": {
+      "TP": 0,
+      "FN": 8,
+      "FP": 0,
+      "TN": 11,
+      "sensitivity": 0.0,
+      "specificity": 1.0,
+      "n_videos": 19
+    },
+    "video_svm_vs_clip_labels": {
+      "TP": 0,
+      "FN": 0,
+      "FP": 0,
+      "TN": 0,
+      "sensitivity": NaN,
+      "specificity": NaN,
+      "n_videos": 0
+    }
+  }
+}

@@ -1,0 +1,20 @@
+file,frames,label,regions,rule_positive_frames,rule_positive_regions,rule_video_positive,svm_note,view
+edus2_FAST_RUQ_neg.mp4,72,0,72,0,0,0,skipped (one class in training data or no regions),RUQ
+edus2_FAST_RUQ_neg_2.mp4,72,0,72,0,0,0,skipped (one class in training data or no regions),RUQ
+edus2_FAST_RUQ_positive_abdominal_fluid_.mp4,90,1,90,0,0,0,skipped (one class in training data or no regions),RUQ
+edus2_FAST_RUQ_Positive_Small_Free_Fluid.mp4,90,1,90,0,0,0,skipped (one class in training data or no regions),RUQ
+edus2_FAST_LUQ_positive_free_fluid.mp4,90,1,90,0,0,0,skipped (one class in training data or no regions),LUQ
+edus2_FAST_pelvis_positive_free_fluid.mp4,90,1,90,0,0,0,skipped (one class in training data or no regions),pelvis
+edus2_NDIUP_External_Longitudinal.mp4,90,0,90,0,0,0,skipped (one class in training data or no regions),pelvis (transabdominal)
+edus2_NDIUP_External_Transverse.mp4,90,0,90,0,0,0,skipped (one class in training data or no regions),pelvis (transabdominal)
+edus2_NDIUP_FF_long.mp4,90,1,90,0,0,0,skipped (one class in training data or no regions),pelvis (transabdominal)
+edus2_NDIUP_FF_trans.mp4,90,1,90,0,0,0,skipped (one class in training data or no regions),pelvis (transabdominal)
+edus2_AAA_neg.mp4,90,0,90,0,0,0,skipped (one class in training data or no regions),aorta
+edus2_AAA_pos.mp4,90,0,90,0,0,0,skipped (one class in training data or no regions),aorta (aneurysm)
+edus2_Hydronephrosis_neg_lt.mp4,90,0,90,0,0,0,skipped (one class in training data or no regions),kidney
+edus2_Hydronephrosis_pos_rt.mp4,90,0,90,0,0,0,skipped (one class in training data or no regions),kidney (hydronephrosis)
+fash_S5.mp4,57,1,57,0,0,0,skipped (one class in training data or no regions),RUQ (Morison pouch; ascites)
+fash_S8.mp4,63,1,63,0,0,0,skipped (one class in training data or no regions),pelvis (pouch of Douglas; ascites)
+fash_S3.mp4,62,0,62,0,0,0,skipped (one class in training data or no regions),liver hilum (enlarged lymph nodes)
+fash_S6.mp4,62,0,62,0,0,0,skipped (one class in training data or no regions),liver (amebic abscess)
+fash_S7.mp4,66,0,66,0,0,0,skipped (one class in training data or no regions),spleen (micro-abscesses)
