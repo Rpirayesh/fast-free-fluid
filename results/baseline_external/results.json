@@ -363,8 +363,8 @@
       "FN": 0,
       "FP": 0,
       "TN": 0,
-      "sensitivity": NaN,
-      "specificity": NaN,
+      "sensitivity": null,
+      "specificity": null,
       "n_videos": 0
     }
   }

@@ -329,6 +329,17 @@ def fig_video_bars(table, path):
 
 
 # ---------------------------------------------------------------------------
+def clean_nan(o):
+    """Replace NaN with None so the JSON is strict."""
+    if isinstance(o, dict):
+        return {k: clean_nan(v) for k, v in o.items()}
+    if isinstance(o, (list, tuple)):
+        return [clean_nan(v) for v in o]
+    if isinstance(o, (float, np.floating)) and np.isnan(o):
+        return None
+    return o
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--videos', required=True)
@@ -345,13 +356,18 @@ def main():
     CFG['max_train'] = a.max_train
     os.makedirs(a.out, exist_ok=True)
 
-    rows = [r for r in read_labels(a.labels) if os.path.exists(os.path.join(a.videos, r['file']))]
+    rows = read_labels(a.labels)
+    missing = [r['file'] for r in rows if not os.path.exists(os.path.join(a.videos, r['file']))]
+    if missing:
+        raise SystemExit(f'missing videos: {missing}')
     per_video, info = {}, {}
     for r in rows:
         p = os.path.join(a.videos, r['file'])
         info[r['file']] = video_info(p)
         per_video[r['file']] = extract_video(p, a.stride)
         X, y, _, n = per_video[r['file']]
+        if n == 0:
+            raise SystemExit(f"no decodable frames in {r['file']}")
         print(f"{r['file']}: {n} frames, {len(y)} regions, {int(y.sum())} rule-positive", flush=True)
 
     X = np.vstack([per_video[r['file']][0] for r in rows])
@@ -363,7 +379,7 @@ def main():
            'E1_random_region_split': exp_random_split(X, y),
            'E2_E3_leave_one_video_out': exp_by_video(per_video, rows)}
     with open(os.path.join(a.out, 'results.json'), 'w') as f:
-        json.dump(res, f, indent=2, default=float)
+        json.dump(clean_nan(res), f, indent=2, default=float, allow_nan=False)
     with open(os.path.join(a.out, 'per_video.csv'), 'w', newline='') as f:
         tab = res['E2_E3_leave_one_video_out']['table']
         keys = sorted({k for e in tab for k in e})

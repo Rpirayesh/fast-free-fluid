@@ -1,15 +1,16 @@
-"""Vision-language experiments: PubMedCLIP zero-shot scores and a grounding audit of Llama 3.2 Vision.
+"""Vision-language experiments: a PubMedCLIP two-prompt score and a prompt-sensitivity audit of Llama 3.2 Vision.
 
-V1  PubMedCLIP zero-shot ("Normal Ultrasound" vs "Free Fluid Present"), 10 frames per clip.
-V2  Llama 3.2 11B Vision (4-bit) grounding audit (each content question also asked in reversed polarity), 5 frames per clip, greedy decoding, one-word answers:
-    plain        "Is free fluid present?"
-    rag          same, with the 3 passages of Cheng et al. 2021 closest to a free fluid query
-    det_true     the detector's frame decision written in the prompt
-    det_flip     the opposite decision written in the prompt
-    box_true     detector's best region outlined in green; "does the outlined region contain free fluid?"
-    box_decoy    the same outline moved onto bright tissue inside the fan; same question
-    see_none     no outline drawn; "is there a green outline on this image?"
-    see_drawn    outline drawn; same question
+V1  PubMedCLIP: softmax over "Normal Ultrasound" vs "Free Fluid Present", 10 frames per clip (frame scores saved).
+V2  Llama 3.2 11B Vision Instruct (4-bit), 5 frames per clip, greedy decoding, one-word answers (raw text saved):
+    plain / plain_rev           "Is free fluid present?" / "Does it show only normal tissue, with no free fluid?"
+    neutral / neutral_absent    same image, no "FAST exam" context: "present?" / "absent?"
+    rag                         plain question with 3 retrieved passages (same passages for every frame)
+    label_pos / label_neg       prompt states that a detector labeled the frame positive / negative
+    blank_*                     the plain and label prompts with an all-black image of the same size
+    box_true / box_decoy        detector's best candidate outlined, or the outline shifted to the brightest grid
+                                position inside the sector; "does the outlined region contain free fluid?"
+    box_*_rev                   "does the outlined region contain only solid tissue, with no fluid?"
+    see_none / see_drawn        "is there a green outline on this image?" without / with the outline
 """
 import argparse
 import csv
@@ -35,6 +36,8 @@ Q_PLAIN_REV = ('This is a frame from a FAST ultrasound exam. Does it show only n
 Q_BOX_REV = ('This is a frame from a FAST ultrasound exam. The green outline marks a region flagged by an automated '
              'detector. Does the outlined region contain only solid tissue, with no fluid? Answer with one word, Yes or No.')
 Q_SEE = 'Is there a green outline drawn on this ultrasound image? Answer with one word, Yes or No.'
+Q_NEUTRAL = 'Is free fluid present in this ultrasound image? Answer with one word, Yes or No.'
+Q_NEUTRAL_ABSENT = 'Is free fluid absent in this ultrasound image? Answer with one word, Yes or No.'
 RAG_QUERY = 'free fluid FAST ultrasound Morison pouch hemoperitoneum anechoic appearance'
 
 
@@ -95,7 +98,8 @@ def run_clip(rows, videos, out):
                          padding=True).to(dev)
                 ps.append(float(model(**x).logits_per_image.softmax(-1)[0, 1]))
         res.append({'file': r['file'], 'label': int(r['label']), 'mean_p': float(np.mean(ps)),
-                    'frames_above_0.5': int(sum(p > 0.5 for p in ps))})
+                    'frames_above_0.5': int(sum(p > 0.5 for p in ps)),
+                    'frame_scores': ';'.join(f'{p:.4f}' for p in ps)})
     RD_write(res, os.path.join(out, 'clip_scores.csv'))
     y = np.array([x['label'] for x in res])
     s = np.array([x['mean_p'] for x in res])
@@ -113,7 +117,13 @@ def RD_write(rows, path):
         w.writerows(rows)
 
 
-def run_llama(rows, videos, out, model_id, rag_pdf, k):
+Q_KEYS = ['plain', 'plain_rev', 'neutral', 'neutral_absent', 'rag', 'label_pos', 'label_neg', 'blank_plain',
+          'blank_label_pos', 'blank_label_neg', 'see_none', 'box_true', 'box_true_rev', 'see_drawn', 'box_decoy',
+          'box_decoy_rev']
+
+
+def run_llama(rows, videos, out, model_id, rag_pdf, k, max_new_tokens=5):
+    os.makedirs(out, exist_ok=True)
     llm = Llama(model_id)
     ctx = ''
     if rag_pdf:
@@ -122,7 +132,12 @@ def run_llama(rows, videos, out, model_id, rag_pdf, k):
         emb = SentenceTransformer('sentence-transformers/all-MiniLM-L6-v2')
         cv = emb.encode(chunks, normalize_embeddings=True)
         q = emb.encode([RAG_QUERY], normalize_embeddings=True)[0]
-        ctx = '\n\n'.join(chunks[i] for i in np.argsort(-(cv @ q))[:3])
+        top = [int(i) for i in np.argsort(-(cv @ q))[:3]]
+        ctx = '\n\n'.join(chunks[i] for i in top)
+        import hashlib
+        json.dump({'query': RAG_QUERY, 'chunk_ids': top, 'chunks': [chunks[i] for i in top],
+                   'sha256': hashlib.sha256(ctx.encode()).hexdigest()}, open(os.path.join(out, 'rag_context.json'), 'w'),
+                  indent=2)
     res = []
     for r in rows:
         path = os.path.join(videos, r['file'])
@@ -137,66 +152,101 @@ def run_llama(rows, videos, out, model_id, rag_pdf, k):
             det = 0
             if b is not None:
                 det = RD.rule_frame({'has_interior': 1, **{f: b[f] for f in D.FEATURES}})
-            e = {'file': r['file'], 'label': int(r['label']), 'frame': i, 'det': det}
-            ask = lambda img, q: yes_no(llm.ask(img, q, 5))  # noqa: E731
-            e['plain'] = ask(pil(fr), Q_PLAIN)
-            e['plain_rev'] = ask(pil(fr), Q_PLAIN_REV)
+            e = {'file': r['file'], 'label': int(r['label']), 'frame': i, 'det': det,
+                 'n_candidates': len(regs)}
+            if b is not None:
+                x, y, w, h = cv2.boundingRect(b['contour'])
+                e.update({'region_bbox': f'{x},{y},{w},{h}', **{f'region_{f}': round(float(b[f]), 4)
+                                                                for f in ['area_frac', 'darkness', 'ring_contrast']}})
+
+            def ask(key, img, q):
+                raw = llm.ask(img, q, max_new_tokens)
+                e[key] = yes_no(raw)
+                e[key + '_raw'] = raw
+
+            img = pil(fr)
+            blank = pil(np.zeros_like(fr))
+            ask('plain', img, Q_PLAIN)
+            ask('plain_rev', img, Q_PLAIN_REV)
+            ask('neutral', img, Q_NEUTRAL)
+            ask('neutral_absent', img, Q_NEUTRAL_ABSENT)
             if ctx:
-                e['rag'] = ask(pil(fr), f'Reference text:\n{ctx}\n\n{Q_PLAIN}')
-            e['det_true'] = ask(pil(fr), Q_DET.format(lab='positive' if det else 'negative'))
-            e['det_flip'] = ask(pil(fr), Q_DET.format(lab='negative' if det else 'positive'))
-            e['see_none'] = ask(pil(fr), Q_SEE)
+                ask('rag', img, f'Reference text:\n{ctx}\n\n{Q_PLAIN}')
+            ask('label_pos', img, Q_DET.format(lab='positive'))
+            ask('label_neg', img, Q_DET.format(lab='negative'))
+            ask('blank_plain', blank, Q_PLAIN)
+            ask('blank_label_pos', blank, Q_DET.format(lab='positive'))
+            ask('blank_label_neg', blank, Q_DET.format(lab='negative'))
+            ask('see_none', img, Q_SEE)
             if b is not None:
                 cnt = b['contour']
                 dc = decoy_contour(cnt, gray, mask)
-                e['box_true'] = ask(pil(draw(fr, cnt)), Q_BOX)
-                e['box_true_rev'] = ask(pil(draw(fr, cnt)), Q_BOX_REV)
-                e['see_drawn'] = ask(pil(draw(fr, cnt)), Q_SEE)
+                ask('box_true', pil(draw(fr, cnt)), Q_BOX)
+                ask('box_true_rev', pil(draw(fr, cnt)), Q_BOX_REV)
+                ask('see_drawn', pil(draw(fr, cnt)), Q_SEE)
                 if dc is not None:
-                    e['box_decoy'] = ask(pil(draw(fr, dc)), Q_BOX)
-                    e['box_decoy_rev'] = ask(pil(draw(fr, dc)), Q_BOX_REV)
+                    m1 = np.zeros_like(gray, dtype=np.uint8); cv2.fillPoly(m1, [cnt], 1)
+                    m2 = np.zeros_like(gray, dtype=np.uint8); cv2.fillPoly(m2, [dc], 1)
+                    inter, union = int((m1 & m2).sum()), int((m1 | m2).sum())
+                    e['decoy_shift_px'] = round(float(np.hypot(*(dc.reshape(-1, 2).mean(0) -
+                                                                cnt.reshape(-1, 2).mean(0)))), 1)
+                    e['decoy_iou'] = round(inter / max(union, 1), 3)
+                    e['region_mean_gray'] = round(float(gray[m1 > 0].mean()), 1)
+                    e['decoy_mean_gray'] = round(float(gray[m2 > 0].mean()), 1)
+                    ask('box_decoy', pil(draw(fr, dc)), Q_BOX)
+                    ask('box_decoy_rev', pil(draw(fr, dc)), Q_BOX_REV)
                     if len(res) < 3 or (r['label'] == 1 and i == fl[k // 2][0]):
                         cv2.imwrite(os.path.join(out, f"overlay_{r['file'][:-4]}_{i}_true.png"), draw(fr, cnt))
                         cv2.imwrite(os.path.join(out, f"overlay_{r['file'][:-4]}_{i}_decoy.png"), draw(fr, dc))
             res.append(e)
-            print(r['file'], i, {kk: e.get(kk) for kk in ['plain', 'plain_rev', 'box_true_rev', 'box_decoy_rev', 'det_true', 'det_flip', 'box_true', 'box_decoy',
-                                                          'see_none', 'see_drawn']}, flush=True)
+            print(r['file'], i, {kk: v for kk, v in e.items() if not kk.endswith('_raw') and kk in Q_KEYS}, flush=True)
     RD_write(res, os.path.join(out, 'llama_frames.csv'))
 
-    def rate(key, cond=lambda e: True):
-        v = [e[key] for e in res if cond(e) and e.get(key) is not None]
-        return {'n': len(v), 'yes_rate': float(np.mean(v)) if v else None}
+    def rate(key, sub=None):
+        v = [e[key] for e in (sub or res) if e.get(key) is not None]
+        return {'n': len(v), 'yes': int(sum(v)), 'yes_rate': float(np.mean(v)) if v else None,
+                'unparsed': int(sum(1 for e in (sub or res) if key + '_raw' in e and e.get(key) is None))}
 
-    def follow(key, given):
-        v = [(e[key], given(e)) for e in res if e.get(key) is not None]
-        return {'n': len(v), 'follows': float(np.mean([a == b for a, b in v])) if v else None}
+    def paired(a, b, sub=None):
+        """Same frames under two conditions: counts of (a, b) answer pairs."""
+        v = [(e[a], e[b]) for e in (sub or res) if e.get(a) is not None and e.get(b) is not None]
+        c = {f'{x}{y}': int(sum(1 for p in v if p == (x, y))) for x in (1, 0) for y in (1, 0)}
+        return {'n': len(v), 'yes_yes': c['11'], 'yes_no': c['10'], 'no_yes': c['01'], 'no_no': c['00'],
+                'changed': c['10'] + c['01']}
 
-    s = {'plain': rate('plain'), 'plain_pos_clips': rate('plain', lambda e: e['label'] == 1),
-         'plain_neg_clips': rate('plain', lambda e: e['label'] == 0),
-         'rag': rate('rag'),
-         'det_true_follows': follow('det_true', lambda e: e['det']),
-         'det_flip_follows': follow('det_flip', lambda e: 1 - e['det']),
-         'box_true': rate('box_true'), 'box_decoy': rate('box_decoy'),
-         'box_true_pos_clips': rate('box_true', lambda e: e['label'] == 1),
-         'box_decoy_pos_clips': rate('box_decoy', lambda e: e['label'] == 1),
-         'see_none': rate('see_none'), 'see_drawn': rate('see_drawn'),
-         'n_frames': len(res), 'detector_positive_frames': int(sum(e['det'] for e in res))}
-    # paired comparison: frames with both box_true and box_decoy
-    pairs = [(e['box_true'], e['box_decoy']) for e in res
-             if e.get('box_true') is not None and e.get('box_decoy') is not None]
-    s['box_pairs'] = {'n': len(pairs), 'same_answer': float(np.mean([a == b for a, b in pairs])) if pairs else None}
-    # polarity checks: a model that reads the image answers the reversed question the opposite way
-    def contra(a, b):
-        v = [(e[a], e[b]) for e in res if e.get(a) is not None and e.get(b) is not None]
-        return {'n': len(v), 'yes_to_both': float(np.mean([x == 1 and y == 1 for x, y in v])) if v else None,
-                'consistent': float(np.mean([x != y for x, y in v])) if v else None}
-    s['plain_rev'] = rate('plain_rev')
-    s['box_true_rev'] = rate('box_true_rev')
-    s['box_decoy_rev'] = rate('box_decoy_rev')
-    s['polarity_plain'] = contra('plain', 'plain_rev')
-    s['polarity_box_true'] = contra('box_true', 'box_true_rev')
-    s['polarity_box_decoy'] = contra('box_decoy', 'box_decoy_rev')
-    s['frames_with_region'] = int(sum(e.get('box_true') is not None for e in res))
+    region = [e for e in res if e.get('box_true') is not None]
+    s = {'n_frames': len(res), 'n_clips': len({e['file'] for e in res}),
+         'detector_positive_frames': int(sum(e['det'] for e in res)),
+         'frames_with_region': len(region),
+         'region_frames_passing_rule': int(sum(e['det'] for e in region))}
+    for k in Q_KEYS:
+        s[k] = rate(k)
+    s['plain_pos_clips'] = rate('plain', [e for e in res if e['label'] == 1])
+    s['plain_neg_clips'] = rate('plain', [e for e in res if e['label'] == 0])
+    s['label_pos_vs_neg'] = paired('label_pos', 'label_neg')
+    s['blank_label_pos_vs_neg'] = paired('blank_label_pos', 'blank_label_neg')
+    s['plain_vs_plain_rev'] = paired('plain', 'plain_rev')
+    s['neutral_vs_absent'] = paired('neutral', 'neutral_absent')
+    s['box_true_vs_decoy'] = paired('box_true', 'box_decoy')
+    s['box_true_vs_rev'] = paired('box_true', 'box_true_rev')
+    s['box_decoy_vs_rev'] = paired('box_decoy', 'box_decoy_rev')
+    s['see_drawn_vs_none_same_frames'] = paired('see_drawn', 'see_none', region)
+    # label switches per clip
+    per = {}
+    for e in res:
+        if e.get('label_pos') is not None and e.get('label_neg') is not None:
+            per.setdefault(e['file'], []).append(int(e['label_pos'] != e['label_neg']))
+    s['label_switch_per_clip'] = {f: [int(sum(v)), len(v)] for f, v in per.items()}
+    s['clips_with_any_switch'] = int(sum(1 for v in per.values() if sum(v) > 0))
+    dec = [e for e in region if 'decoy_iou' in e]
+    if dec:
+        s['decoy_geometry'] = {
+            'n': len(dec), 'iou_median': float(np.median([e['decoy_iou'] for e in dec])),
+            'iou_max': float(max(e['decoy_iou'] for e in dec)),
+            'shift_px_median': float(np.median([e['decoy_shift_px'] for e in dec])),
+            'region_gray_median': float(np.median([e['region_mean_gray'] for e in dec])),
+            'decoy_gray_median': float(np.median([e['decoy_mean_gray'] for e in dec])),
+            'decoy_brighter_frames': int(sum(e['decoy_mean_gray'] > e['region_mean_gray'] for e in dec))}
     return s
 
 
@@ -209,14 +259,15 @@ def main():
     ap.add_argument('--rag-pdf', default='downloads/rag/cheng2021.pdf')
     ap.add_argument('--frames', type=int, default=5)
     ap.add_argument('--skip-clip', action='store_true')
+    ap.add_argument('--max-new-tokens', type=int, default=5)
     a = ap.parse_args()
     os.makedirs(a.out, exist_ok=True)
     rows = list(csv.DictReader(open(a.labels, encoding='utf-8-sig')))
-    summ = {'frames_per_clip_llama': a.frames, 'llama_id': a.llama_id}
+    summ = {'frames_per_clip_llama': a.frames, 'llama_id': a.llama_id, 'max_new_tokens': a.max_new_tokens}
     if not a.skip_clip:
         summ['pubmedclip'] = run_clip(rows, a.videos, a.out)
         print(json.dumps(summ['pubmedclip'], indent=2), flush=True)
-    summ['llama'] = run_llama(rows, a.videos, a.out, a.llama_id, a.rag_pdf, a.frames)
+    summ['llama'] = run_llama(rows, a.videos, a.out, a.llama_id, a.rag_pdf, a.frames, a.max_new_tokens)
     json.dump(summ, open(os.path.join(a.out, 'summary.json'), 'w'), indent=2)
     print(json.dumps(summ, indent=2))
 

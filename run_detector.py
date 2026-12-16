@@ -20,6 +20,8 @@ import os
 import numpy as np
 from sklearn.linear_model import LogisticRegression
 from sklearn.metrics import roc_auc_score
+from sklearn.impute import SimpleImputer
+from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import StandardScaler
 
 import detector as D
@@ -67,19 +69,12 @@ def confusion(y, pred):
     return {'TP': tp, 'FN': fn, 'FP': fp, 'TN': tn}
 
 
-def impute(X):
-    X = X.copy()
-    med = np.nanmedian(X, axis=0)
-    med = np.where(np.isnan(med), 0, med)
-    i = np.where(np.isnan(X))
-    X[i] = med[i[1]]
-    return X
-
-
 def fit_predict(Xtr, ytr, Xte):
-    sc = StandardScaler().fit(Xtr)
-    m = LogisticRegression(class_weight='balanced', max_iter=2000).fit(sc.transform(Xtr), ytr)
-    return m.predict_proba(sc.transform(Xte))[:, 1], m, sc
+    """Median imputer, standardizer and balanced L2 logistic regression, all fit on the training clips only."""
+    m = make_pipeline(SimpleImputer(strategy='median', keep_empty_features=True), StandardScaler(),
+                      LogisticRegression(class_weight='balanced', max_iter=2000))
+    m.fit(Xtr, ytr)
+    return m.predict_proba(Xte)[:, 1], m, None
 
 
 def main():
@@ -98,7 +93,7 @@ def main():
         for f in fr:
             f['rule_pos'] = rule_frame(f)
             frames_out.append({'file': r['file'], **f})
-        c = {'file': r['file'], 'label': int(r['label']), 'group': r['group'],
+        c = {'file': r['file'], 'label': int(r['label']), 'group': r['group'], 'evidence': r['evidence'],
              'source': 'edus2' if r['file'].startswith('edus2') else 'FASH', 'n_frames': len(fr),
              **D.clip_features(fr), 'rule_score': float(np.mean([f['rule_pos'] for f in fr]))}
         clips.append(c)
@@ -106,7 +101,7 @@ def main():
               flush=True)
 
     y = np.array([c['label'] for c in clips])
-    X = impute(np.array([[c[f] for f in CLIP_FEATS] for c in clips], dtype=float))
+    X = np.array([[c[f] for f in CLIP_FEATS] for c in clips], dtype=float)  # NaN kept; imputed inside folds
     src = np.array([c['source'] for c in clips])
     out = {'n_clips': len(clips), 'n_pos': int(y.sum()), 'rule': RULE, 'params': D.PARAMS, 'features': CLIP_FEATS}
 
@@ -133,10 +128,14 @@ def main():
 
     # rule with LOCO threshold
     pred_rule = np.zeros(len(y), dtype=int)
+    rule_thr = []
     for i in range(len(y)):
         tr = np.arange(len(y)) != i
-        pred_rule[i] = int(s_rule[i] >= youden_threshold(y[tr], s_rule[tr]))
+        t_i = youden_threshold(y[tr], s_rule[tr])
+        rule_thr.append(float(t_i))
+        pred_rule[i] = int(s_rule[i] >= t_i)
     out['rule_loco_confusion'] = confusion(y, pred_rule)
+    out['rule_loco_thresholds'] = rule_thr
 
     # cross-source
     xs = {}
@@ -151,13 +150,16 @@ def main():
 
     # full-data model for interpretation
     _, m, sc = fit_predict(X, y, X)
-    out['coefficients'] = dict(zip(CLIP_FEATS, map(float, m.coef_[0])))
-    out['feature_auc'] = {f: float(roc_auc_score(y, X[:, k])) for k, f in enumerate(CLIP_FEATS)}
-    out['feature_auc_ci'] = {f: auc_ci(y, X[:, k]) for k, f in enumerate(CLIP_FEATS)}
+    out['coefficients'] = dict(zip(CLIP_FEATS, map(float, m[-1].coef_[0])))
+    ok = ~np.isnan(X).any(axis=1)  # single-feature AUCs on clips where the feature is defined
+    out['feature_auc'] = {f: float(roc_auc_score(y[~np.isnan(X[:, k])], X[~np.isnan(X[:, k]), k]))
+                          for k, f in enumerate(CLIP_FEATS)}
+    out['feature_auc_ci'] = {f: auc_ci(y[~np.isnan(X[:, k])], X[~np.isnan(X[:, k]), k]) for k, f in enumerate(CLIP_FEATS)}
+    out['feature_auc_n_clips'] = int(ok.sum())
 
-    # by view: pelvic views (bladder nearby) vs upper abdominal and organ views
+    # by view group: pelvic views (bladder nearby) vs upper-abdominal and organ views
     views = [r['view'] for r in rows]
-    pel = np.array(['pelvis' in v for v in views])
+    pel = np.array([r['group'] == 'pelvic' for r in rows])
     out['by_view'] = {}
     for name, sel in [('upper_and_organ', ~pel), ('pelvic', pel)]:
         if len(set(y[sel])) == 2:
@@ -169,7 +171,7 @@ def main():
     for c, p in zip(clips, p_loco):
         c['logreg_loco_p'] = float(p)
     out['by_group'] = {}
-    for g in ['fast', 'pelvic', 'hard_negative']:
+    for g in ['upper_abdominal', 'pelvic', 'organ']:
         for lab in [0, 1]:
             v = [c for c in clips if c['group'] == g and c['label'] == lab]
             if v:

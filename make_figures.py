@@ -68,16 +68,16 @@ def fig_pipeline():
     ax.axis('off')
     boxes = [('Clip\n(all frames)', 0.01), ('Fan mask\n(temporal std,\nconvex hull)', 0.175),
              ('Dark candidates\n(< 0.45 x fan\nmedian)', 0.34), ('Region features\n(11, physical)', 0.505),
-             ('Best interior\nregion per frame', 0.67), ('Frame rule ->\nclip score\n(share of frames)', 0.835)]
+             ('Selected candidate\nper frame', 0.67), ('Frame rule ->\nclip score\n(share of frames)', 0.835)]
     for t, x in boxes:
         ax.add_patch(FancyBboxPatch((x, 0.55), 0.135, 0.33, boxstyle='round,pad=0.01', fc='#eef2f5', ec='#5b6770'))
         ax.text(x + 0.0675, 0.715, t, ha='center', va='center', fontsize=8)
     for (_, x1), (_, x2) in zip(boxes[:-1], boxes[1:]):
         ax.annotate('', xy=(x2 - 0.005, 0.715), xytext=(x1 + 0.14, 0.715), arrowprops=dict(arrowstyle='->', color='#333'))
     ax.add_patch(FancyBboxPatch((0.49, 0.06), 0.43, 0.3, boxstyle='round,pad=0.01', fc='#fdf2e9', ec='#b9770e'))
-    ax.text(0.705, 0.21, 'Grounding audit of a vision-language model given the detector output:\n'
-            'true vs flipped label in the prompt; outline on detected region vs decoy;\n'
-            'outline drawn vs not drawn ("is there an outline?")', ha='center', va='center', fontsize=8)
+    ax.text(0.705, 0.21, 'Prompt tests of a vision-language model on the same frames:\n'
+            'positive vs negative detector statement; candidate vs shifted outline;\n'
+            'outline drawn vs not drawn ("is there a green outline?")', ha='center', va='center', fontsize=8)
     ax.annotate('', xy=(0.737, 0.37), xytext=(0.737, 0.54), arrowprops=dict(arrowstyle='->', color='#b9770e'))
     ax.set_xlim(0, 1); ax.set_ylim(0, 1)
     fig.tight_layout()
@@ -110,11 +110,11 @@ def fig_extraction():
 
 def fig_scores():
     c = list(csv.DictReader(open('results/detector/clips.csv')))
-    order = {'fast': 0, 'pelvic': 1, 'hard_negative': 2}
+    order = {'upper_abdominal': 0, 'pelvic': 1, 'organ': 2}
     c.sort(key=lambda r: (order[r['group']], -int(r['label'])))
     names = [r['file'].replace('edus2_', '').replace('.mp4', '').replace('fash_', 'FASH_').strip('_').replace('_', ' ') for r in c]
     v = [float(r['rule_score']) for r in c]
-    col = [POS if r['label'] == '1' else (HARD if r['group'] == 'hard_negative' else NEG) for r in c]
+    col = [POS if r['label'] == '1' else (HARD if r['group'] == 'organ' else NEG) for r in c]
     fig, ax = plt.subplots(figsize=(8.2, 5.2))
     y = np.arange(len(c))
     ax.barh(y, v, color=col)
@@ -126,8 +126,8 @@ def fig_scores():
         ax.axhline(g - 0.5, color='#999', lw=0.6)
     ax.set_xlim(0, 1.05)
     ax.set_xlabel('detector score: share of frames with a large, anechoic, tissue-bounded region')
-    ax.set_title('Red: free fluid. Blue: no free fluid. Grey: non-FAST organ views.\n'
-                 'Groups, top to bottom: FAST upper quadrant/pelvis, transabdominal pelvis, other organs', fontsize=8)
+    ax.set_title('Red: free fluid. Blue: no free fluid. Grey: organ views (no free fluid inferred).\n'
+                 'Groups, top to bottom: upper abdominal (RUQ, LUQ), pelvic, other organ views (labels inferred)', fontsize=8)
     ax.spines[['top', 'right']].set_visible(False)
     fig.tight_layout()
     fig.savefig(f'{OUT}/fig3_scores.png', dpi=200)
@@ -170,30 +170,31 @@ def fig_features():
 
 
 def fig_audit():
-    p = 'results/vlm/summary.json'
+    p = 'results/analysis.json'
     if not os.path.exists(p):
         return
-    s = json.load(open(p))['llama']
-    items = [('"Is free fluid present?"', s['plain']['yes_rate']),
-             ('same + retrieved article text', (s.get('rag') or {}).get('yes_rate')),
-             ('follows detector label (true)', s['det_true_follows']['follows']),
-             ('follows detector label (flipped)', s['det_flip_follows']['follows']),
-             ('reversed: "only normal tissue?" Yes', (s.get('plain_rev') or {}).get('yes_rate')),
-             ('outline on detected region: "fluid?" Yes', s['box_true']['yes_rate']),
-             ('outline on decoy (bright tissue): "fluid?" Yes', s['box_decoy']['yes_rate']),
-             ('detected region: "only solid tissue?" Yes', (s.get('box_true_rev') or {}).get('yes_rate')),
-             ('decoy region: "only solid tissue?" Yes', (s.get('box_decoy_rev') or {}).get('yes_rate')),
-             ('"outline drawn?" when drawn: Yes', s['see_drawn']['yes_rate']),
-             ('"outline drawn?" when not drawn: Yes', s['see_none']['yes_rate'])]
-    items = [(k, v) for k, v in items if v is not None]
-    fig, ax = plt.subplots(figsize=(7.6, 4.4))
-    y = np.arange(len(items))
-    ax.barh(y, [v for _, v in items], color='#5b6770')
-    for k, (_, v) in enumerate(items):
-        ax.text(v + 0.01, k, f'{v:.2f}', va='center', fontsize=8)
-    ax.set_yticks(y); ax.set_yticklabels([k for k, _ in items], fontsize=8); ax.invert_yaxis()
-    ax.set_xlim(0, 1.12); ax.set_xlabel('fraction of frames')
-    ax.spines[['top', 'right']].set_visible(False)
+    v = json.load(open(p))['vlm']
+    sm = json.load(open('results/vlm/summary.json'))['llama']
+    n, o = v['n_frames'], v['same_frames_outline']
+    m = o['n']
+    fig, ax = plt.subplots(1, 2, figsize=(10.5, 3.2), gridspec_kw={'width_ratios': [1, 1.1]})
+    a = [('no detector statement', round(sm['plain']['yes_rate'] * n), n),
+         ('detector said "positive"', v['yes_given_positive_label'], n),
+         ('detector said "negative"', v['yes_given_negative_label'], n)]
+    b = [('"green outline?" (drawn)', o['green_reported_drawn'], m),
+         ('"green outline?" (not drawn)', o['green_reported_not_drawn'], m),
+         ('"fluid in outline?" (candidate)', o['box_true_yes'], m),
+         ('"fluid in outline?" (shifted)', o['box_decoy_yes'], m)]
+    for axx, items, t, xl in [(ax[0], a, f'(a) "Is free fluid present?" on the same {n} frames', 'share answering "Yes"'),
+                              (ax[1], b, f'(b) Same {m} frames with a candidate region', 'share answering "Yes"')]:
+        y = np.arange(len(items))
+        axx.barh(y, [k / d for _, k, d in items], color='#5b6770')
+        for k, (_, c, d) in enumerate(items):
+            axx.text(c / d + 0.01, k, f'{c}/{d}', va='center', fontsize=8)
+        axx.set_yticks(y); axx.set_yticklabels([x for x, _, _ in items], fontsize=8); axx.invert_yaxis()
+        axx.set_xlim(0, 1.2); axx.set_xlabel(xl, fontsize=8); axx.set_title(t, fontsize=9)
+        axx.spines[['top', 'right']].set_visible(False)
+    ax[1].axhline(1.5, color='#bbb', lw=0.6)
     fig.tight_layout()
     fig.savefig(f'{OUT}/fig6_audit.png', dpi=200)
     plt.close(fig)

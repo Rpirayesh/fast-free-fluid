@@ -1,0 +1,156 @@
+{
+  "subsets": {
+    "all": {
+      "n_pos": 8,
+      "n_neg": 11,
+      "auc": 0.6534090909090908
+    },
+    "excluding_organ_views": {
+      "n_pos": 8,
+      "n_neg": 4,
+      "auc": 0.515625
+    },
+    "nonpelvic_including_organ": {
+      "n_pos": 4,
+      "n_neg": 9,
+      "auc": 0.6944444444444444
+    },
+    "nonpelvic_excluding_organ": {
+      "n_pos": 4,
+      "n_neg": 2,
+      "auc": 0.875
+    },
+    "pelvic": {
+      "n_pos": 4,
+      "n_neg": 2,
+      "auc": 0.1875
+    },
+    "edus2_FAST_titled": {
+      "n_pos": 4,
+      "n_neg": 2,
+      "auc": 1.0
+    },
+    "explicit_labels_only": {
+      "n_pos": 8,
+      "n_neg": 2,
+      "auc": 0.9375
+    },
+    "shortcut_organ0_else1": {
+      "auc": 0.8181818181818181,
+      "note": "score 0 for organ views, 1 otherwise; uses no pixels"
+    },
+    "edus2_FAST_titled_fps_auc": 1.0
+  },
+  "baseline_frames": {
+    "frames": 1534,
+    "rule_positive_frames": 1099,
+    "svm_positive_frames": 838,
+    "rule_frac_auc": 0.4147727272727273,
+    "svm_frac_auc": 0.4431818181818182,
+    "E1_rule_pos_recovered": 261,
+    "E1_rule_pos_total": 533,
+    "E1_rule_neg_kept": 70259,
+    "E1_rule_neg_total": 70291
+  },
+  "paired_auc_diff": {
+    "vs_ccomp_rule": {
+      "diff": 0.23863636363636354,
+      "ci95": [
+        -0.17145833333333338,
+        0.607242063492063
+      ]
+    },
+    "vs_ccomp_svm": {
+      "diff": 0.21022727272727265,
+      "ci95": [
+        -0.0834722222222222,
+        0.5228001165501162
+      ]
+    },
+    "vs_pubmedclip": {
+      "diff": 0.08522727272727271,
+      "ci95": [
+        -0.23577380952380947,
+        0.40008522727272683
+      ]
+    },
+    "note": "post hoc; 2000 file bootstrap draws, seed 0, fixed scores"
+  },
+  "logreg_pairs": {
+    "n_pairs": 88,
+    "auc": 0.3409090909090909
+  },
+  "vlm": {
+    "n_frames": 95,
+    "n_clips": 19,
+    "yes_given_positive_label": 95,
+    "yes_given_negative_label": 16,
+    "pairs_yes_to_no": 79,
+    "pairs_yes_yes": 16,
+    "pairs_no_to_yes": 0,
+    "pairs_no_no": 0,
+    "clips_with_any_switch": 19,
+    "switch_rate_clip_bootstrap_ci95": [
+      0.7263157894736841,
+      0.9263157894736843
+    ],
+    "switch_by_source": {
+      "edus2": [
+        55,
+        70
+      ],
+      "FASH": [
+        24,
+        25
+      ]
+    },
+    "by_detector_call": {
+      "0": {
+        "frames": 72,
+        "yes_if_told_pos": 72,
+        "yes_if_told_neg": 9
+      },
+      "1": {
+        "frames": 23,
+        "yes_if_told_pos": 23,
+        "yes_if_told_neg": 7
+      }
+    },
+    "flipped_label_follows": 88,
+    "flipped_label_says_positive": 72,
+    "always_yes_would_follow_flipped": 72,
+    "same_frames_outline": {
+      "n": 62,
+      "n_clips": 16,
+      "green_reported_drawn": 62,
+      "green_reported_not_drawn": 14,
+      "box_true_yes": 62,
+      "box_decoy_yes": 62,
+      "region_frames_passing_rule": 23
+    }
+  },
+  "decoy": {
+    "n": 62,
+    "iou_max": 0.11821043013299942,
+    "frames_with_overlap": 14,
+    "shift_px_median": 120.87795828226766,
+    "shift_px_min": 33.24154027718932,
+    "region_gray_median": 13.576137510923063,
+    "decoy_gray_median": 114.18542858304093,
+    "decoy_brighter": 62
+  },
+  "pubmedclip": {
+    "auc_label": 0.5681818181818181,
+    "auc_source_fash": 1.0,
+    "fash_range": [
+      0.5219599597156048,
+      0.6144858211278915
+    ],
+    "edus2_range": [
+      0.18714234381914138,
+      0.3920390695333481
+    ],
+    "auc_within_edus2": 0.625,
+    "auc_within_fash": 0.6666666666666667
+  }
+}

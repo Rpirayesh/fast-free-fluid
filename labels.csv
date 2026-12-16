@@ -1,20 +1,20 @@
-file,label,view,group,source
-edus2_FAST_RUQ_neg.mp4,0,RUQ,fast,edus2 (Kulyk and Olszynski) CC BY-NC-SA 3.0
-edus2_FAST_RUQ_neg_2.mp4,0,RUQ,fast,edus2 (Kulyk and Olszynski) CC BY-NC-SA 3.0
-edus2_FAST_RUQ_positive_abdominal_fluid_.mp4,1,RUQ,fast,edus2 (Kulyk and Olszynski) CC BY-NC-SA 3.0
-edus2_FAST_RUQ_Positive_Small_Free_Fluid.mp4,1,RUQ,fast,edus2 (Kulyk and Olszynski) CC BY-NC-SA 3.0
-edus2_FAST_LUQ_positive_free_fluid.mp4,1,LUQ,fast,edus2 (Kulyk and Olszynski) CC BY-NC-SA 3.0
-edus2_FAST_pelvis_positive_free_fluid.mp4,1,pelvis,fast,edus2 (Kulyk and Olszynski) CC BY-NC-SA 3.0
-edus2_NDIUP_External_Longitudinal.mp4,0,pelvis (transabdominal),pelvic,edus2 (Kulyk and Olszynski) CC BY-NC-SA 3.0
-edus2_NDIUP_External_Transverse.mp4,0,pelvis (transabdominal),pelvic,edus2 (Kulyk and Olszynski) CC BY-NC-SA 3.0
-edus2_NDIUP_FF_long.mp4,1,pelvis (transabdominal),pelvic,edus2 (Kulyk and Olszynski) CC BY-NC-SA 3.0
-edus2_NDIUP_FF_trans.mp4,1,pelvis (transabdominal),pelvic,edus2 (Kulyk and Olszynski) CC BY-NC-SA 3.0
-edus2_AAA_neg.mp4,0,aorta,hard_negative,edus2 (Kulyk and Olszynski) CC BY-NC-SA 3.0
-edus2_AAA_pos.mp4,0,aorta (aneurysm),hard_negative,edus2 (Kulyk and Olszynski) CC BY-NC-SA 3.0
-edus2_Hydronephrosis_neg_lt.mp4,0,kidney,hard_negative,edus2 (Kulyk and Olszynski) CC BY-NC-SA 3.0
-edus2_Hydronephrosis_pos_rt.mp4,0,kidney (hydronephrosis),hard_negative,edus2 (Kulyk and Olszynski) CC BY-NC-SA 3.0
-fash_S5.mp4,1,RUQ (Morison pouch; ascites),fast,Heller et al. 2012 Crit Ultrasound J 4:21 CC BY 2.0
-fash_S8.mp4,1,pelvis (pouch of Douglas; ascites),pelvic,Heller et al. 2012 Crit Ultrasound J 4:21 CC BY 2.0
-fash_S3.mp4,0,liver hilum (enlarged lymph nodes),hard_negative,Heller et al. 2012 Crit Ultrasound J 4:21 CC BY 2.0
-fash_S6.mp4,0,liver (amebic abscess),hard_negative,Heller et al. 2012 Crit Ultrasound J 4:21 CC BY 2.0
-fash_S7.mp4,0,spleen (micro-abscesses),hard_negative,Heller et al. 2012 Crit Ultrasound J 4:21 CC BY 2.0
+file,label,view,group,evidence,target,source_wording,source
+edus2_FAST_RUQ_neg.mp4,0,RUQ,upper_abdominal,explicit_negative,free fluid,"title ""FAST RUQ neg""",edus2 (Kulyk and Olszynski) CC BY-NC-SA 3.0
+edus2_FAST_RUQ_neg_2.mp4,0,RUQ,upper_abdominal,explicit_negative,free fluid,"title ""FAST RUQ neg 2""",edus2 (Kulyk and Olszynski) CC BY-NC-SA 3.0
+edus2_FAST_RUQ_positive_abdominal_fluid_.mp4,1,RUQ,upper_abdominal,explicit_positive,free fluid,"title ""FAST RUQ positive abdominal fluid""",edus2 (Kulyk and Olszynski) CC BY-NC-SA 3.0
+edus2_FAST_RUQ_Positive_Small_Free_Fluid.mp4,1,RUQ,upper_abdominal,explicit_positive,free fluid,"title ""FAST RUQ Positive Small Free Fluid""",edus2 (Kulyk and Olszynski) CC BY-NC-SA 3.0
+edus2_FAST_LUQ_positive_free_fluid.mp4,1,LUQ,upper_abdominal,explicit_positive,free fluid,"title ""FAST LUQ positive free fluid""",edus2 (Kulyk and Olszynski) CC BY-NC-SA 3.0
+edus2_FAST_pelvis_positive_free_fluid.mp4,1,pelvis,pelvic,explicit_positive,free fluid,"title ""FAST pelvis positive free fluid""",edus2 (Kulyk and Olszynski) CC BY-NC-SA 3.0
+edus2_NDIUP_External_Longitudinal.mp4,0,pelvis (transabdominal),pelvic,inferred_negative,intrauterine pregnancy,"title ""NDIUP External Longitudinal"" (no free-fluid statement; companion clips are titled FF)",edus2 (Kulyk and Olszynski) CC BY-NC-SA 3.0
+edus2_NDIUP_External_Transverse.mp4,0,pelvis (transabdominal),pelvic,inferred_negative,intrauterine pregnancy,"title ""NDIUP External Transverse"" (no free-fluid statement; companion clips are titled FF)",edus2 (Kulyk and Olszynski) CC BY-NC-SA 3.0
+edus2_NDIUP_FF_long.mp4,1,pelvis (transabdominal),pelvic,explicit_positive,free fluid,"title ""NDIUP FF long"" (FF = free fluid)",edus2 (Kulyk and Olszynski) CC BY-NC-SA 3.0
+edus2_NDIUP_FF_trans.mp4,1,pelvis (transabdominal),pelvic,explicit_positive,free fluid,"title ""NDIUP FF trans"" (FF = free fluid)",edus2 (Kulyk and Olszynski) CC BY-NC-SA 3.0
+edus2_AAA_neg.mp4,0,aorta,organ,inferred_negative,aorta,"title ""AAA neg""",edus2 (Kulyk and Olszynski) CC BY-NC-SA 3.0
+edus2_AAA_pos.mp4,0,aorta (aneurysm),organ,inferred_negative,aorta,"title ""AAA pos""",edus2 (Kulyk and Olszynski) CC BY-NC-SA 3.0
+edus2_Hydronephrosis_neg_lt.mp4,0,kidney,organ,inferred_negative,kidney,"title ""Hydronephrosis neg lt""",edus2 (Kulyk and Olszynski) CC BY-NC-SA 3.0
+edus2_Hydronephrosis_pos_rt.mp4,0,kidney (hydronephrosis),organ,inferred_negative,kidney,"title ""Hydronephrosis pos rt""",edus2 (Kulyk and Olszynski) CC BY-NC-SA 3.0
+fash_S5.mp4,1,RUQ (Morison pouch; ascites),upper_abdominal,explicit_positive,free fluid,legend: ascites in Morison's pouch (paraphrase),Heller et al. 2012 Crit Ultrasound J 4:21 CC BY 2.0
+fash_S8.mp4,1,pelvis (pouch of Douglas; ascites),pelvic,explicit_positive,free fluid,legend: ascites in the pouch of Douglas (paraphrase),Heller et al. 2012 Crit Ultrasound J 4:21 CC BY 2.0
+fash_S3.mp4,0,liver hilum (enlarged lymph nodes),organ,inferred_negative,lymph nodes,legend: enlarged hypoechoic lymph nodes near the liver hilum (paraphrase),Heller et al. 2012 Crit Ultrasound J 4:21 CC BY 2.0
+fash_S6.mp4,0,liver (amebic abscess),organ,inferred_negative,liver,legend: liver abscess (paraphrase),Heller et al. 2012 Crit Ultrasound J 4:21 CC BY 2.0
+fash_S7.mp4,0,spleen (micro-abscesses),organ,inferred_negative,spleen,legend: splenic micro-abscesses (paraphrase),Heller et al. 2012 Crit Ultrasound J 4:21 CC BY 2.0
