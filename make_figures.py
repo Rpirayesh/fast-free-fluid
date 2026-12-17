@@ -177,15 +177,19 @@ def fig_audit():
     sm = json.load(open('results/vlm/summary.json'))['llama']
     n, o = v['n_frames'], v['same_frames_outline']
     m = o['n']
-    fig, ax = plt.subplots(1, 2, figsize=(10.5, 3.2), gridspec_kw={'width_ratios': [1, 1.1]})
+    fig, ax = plt.subplots(1, 2, figsize=(10.5, 3.6), gridspec_kw={'width_ratios': [1, 1]})
     a = [('no detector statement', round(sm['plain']['yes_rate'] * n), n),
          ('detector said "positive"', v['yes_given_positive_label'], n),
          ('detector said "negative"', v['yes_given_negative_label'], n)]
+    yc = v.get('controls', {}).get('yes_counts')
+    if yc:
+        a += [('neutral wording (no FAST context)', *yc['neutral']),
+              ('black image, detector said "positive"', *yc['blank_label_pos'])]
     b = [('"green outline?" (drawn)', o['green_reported_drawn'], m),
          ('"green outline?" (not drawn)', o['green_reported_not_drawn'], m),
          ('"fluid in outline?" (candidate)', o['box_true_yes'], m),
          ('"fluid in outline?" (shifted)', o['box_decoy_yes'], m)]
-    for axx, items, t, xl in [(ax[0], a, f'(a) "Is free fluid present?" on the same {n} frames', 'share answering "Yes"'),
+    for axx, items, t, xl in [(ax[0], a, f'(a) Free fluid present? Same {n} frames', 'share answering "Yes"'),
                               (ax[1], b, f'(b) Same {m} frames with a candidate region', 'share answering "Yes"')]:
         y = np.arange(len(items))
         axx.barh(y, [k / d for _, k, d in items], color='#5b6770')

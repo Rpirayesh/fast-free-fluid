@@ -57,10 +57,10 @@ Tested with Python 3.14, NumPy 2.5, OpenCV 5.1, scikit-learn 1.10, PyTorch 2.11,
 RTX 3080 (10 GB). Checkpoints: `unsloth/Llama-3.2-11B-Vision-Instruct-bnb-4bit` (4-bit copy of Meta's
 weights), `flaviagiammarino/pubmed-clip-vit-base-patch32`, `sentence-transformers/all-MiniLM-L6-v2`.
 
-Note on `results/vlm/`: the saved outputs come from the run reported in the paper (parsed answers; raw text
-was not saved). The current `vlm_audit.py` also saves raw completions, retrieval passages and hashes, candidate
-geometry, and adds neutral-wording, present/absent and blank-image controls; those controls have not been run
-yet. The sector mask is an offline step that uses the whole clip.
+Note on `results/vlm/`: outputs of the run reported in the paper, with raw completions, retrieval passages and
+hash (`rag_context.json`), candidate geometry and the neutral-wording, present/absent and blank-image controls.
+`results/vlm_run1/` holds an earlier run of the shared conditions; greedy decoding gave identical answers.
+The sector mask is an offline step that uses the whole clip.
 
 ## License
 Code: MIT (see `LICENSE`). Figures and overlay images contain frames from the clips above and keep the

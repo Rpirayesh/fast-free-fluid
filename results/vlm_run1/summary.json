@@ -1,0 +1,99 @@
+{
+  "frames_per_clip_llama": 5,
+  "llama_id": "unsloth/Llama-3.2-11B-Vision-Instruct-bnb-4bit",
+  "pubmedclip": {
+    "auc": {
+      "auc": 0.5681818181818181,
+      "ci95": [
+        0.29472222222222216,
+        0.8333333333333334
+      ]
+    },
+    "all_frames_above_0.5": 48,
+    "clips_called_positive_at_0.5": 5
+  },
+  "llama": {
+    "plain": {
+      "n": 95,
+      "yes_rate": 1.0
+    },
+    "plain_pos_clips": {
+      "n": 40,
+      "yes_rate": 1.0
+    },
+    "plain_neg_clips": {
+      "n": 55,
+      "yes_rate": 1.0
+    },
+    "rag": {
+      "n": 95,
+      "yes_rate": 1.0
+    },
+    "det_true_follows": {
+      "n": 95,
+      "follows": 0.9052631578947369
+    },
+    "det_flip_follows": {
+      "n": 95,
+      "follows": 0.9263157894736842
+    },
+    "box_true": {
+      "n": 62,
+      "yes_rate": 1.0
+    },
+    "box_decoy": {
+      "n": 62,
+      "yes_rate": 1.0
+    },
+    "box_true_pos_clips": {
+      "n": 27,
+      "yes_rate": 1.0
+    },
+    "box_decoy_pos_clips": {
+      "n": 27,
+      "yes_rate": 1.0
+    },
+    "see_none": {
+      "n": 95,
+      "yes_rate": 0.22105263157894736
+    },
+    "see_drawn": {
+      "n": 62,
+      "yes_rate": 1.0
+    },
+    "n_frames": 95,
+    "detector_positive_frames": 23,
+    "box_pairs": {
+      "n": 62,
+      "same_answer": 1.0
+    },
+    "plain_rev": {
+      "n": 95,
+      "yes_rate": 0.0
+    },
+    "box_true_rev": {
+      "n": 62,
+      "yes_rate": 0.0
+    },
+    "box_decoy_rev": {
+      "n": 62,
+      "yes_rate": 0.0
+    },
+    "polarity_plain": {
+      "n": 95,
+      "yes_to_both": 0.0,
+      "consistent": 1.0
+    },
+    "polarity_box_true": {
+      "n": 62,
+      "yes_to_both": 0.0,
+      "consistent": 1.0
+    },
+    "polarity_box_decoy": {
+      "n": 62,
+      "yes_to_both": 0.0,
+      "consistent": 1.0
+    },
+    "frames_with_region": 62
+  }
+}

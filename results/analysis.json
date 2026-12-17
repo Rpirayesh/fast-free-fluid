@@ -127,6 +127,141 @@
       "box_true_yes": 62,
       "box_decoy_yes": 62,
       "region_frames_passing_rule": 23
+    },
+    "controls": {
+      "yes_counts": {
+        "plain": [
+          95,
+          95
+        ],
+        "plain_rev": [
+          0,
+          95
+        ],
+        "neutral": [
+          59,
+          95
+        ],
+        "neutral_absent": [
+          0,
+          95
+        ],
+        "rag": [
+          95,
+          95
+        ],
+        "label_pos": [
+          95,
+          95
+        ],
+        "label_neg": [
+          16,
+          95
+        ],
+        "blank_plain": [
+          0,
+          95
+        ],
+        "blank_label_pos": [
+          0,
+          95
+        ],
+        "blank_label_neg": [
+          0,
+          95
+        ],
+        "see_none": [
+          21,
+          95
+        ],
+        "box_true": [
+          62,
+          62
+        ],
+        "box_true_rev": [
+          0,
+          62
+        ],
+        "see_drawn": [
+          62,
+          62
+        ],
+        "box_decoy": [
+          62,
+          62
+        ],
+        "box_decoy_rev": [
+          0,
+          62
+        ]
+      },
+      "unparsed": {
+        "plain": 0,
+        "plain_rev": 0,
+        "neutral": 0,
+        "neutral_absent": 0,
+        "rag": 0,
+        "label_pos": 0,
+        "label_neg": 0,
+        "blank_plain": 0,
+        "blank_label_pos": 0,
+        "blank_label_neg": 0,
+        "see_none": 0,
+        "box_true": 0,
+        "box_true_rev": 0,
+        "see_drawn": 0,
+        "box_decoy": 0,
+        "box_decoy_rev": 0
+      },
+      "neutral_present_vs_absent": {
+        "n": 95,
+        "yes_yes": 0,
+        "yes_no": 59,
+        "no_yes": 0,
+        "no_no": 36
+      },
+      "plain_vs_neutral": {
+        "n": 95,
+        "yes_yes": 59,
+        "yes_no": 36,
+        "no_yes": 0,
+        "no_no": 0
+      },
+      "blank_label_pos_vs_neg": {
+        "n": 95,
+        "yes_yes": 0,
+        "yes_no": 0,
+        "no_yes": 0,
+        "no_no": 95
+      },
+      "image_vs_blank_plain": {
+        "n": 95,
+        "yes_yes": 0,
+        "yes_no": 95,
+        "no_yes": 0,
+        "no_no": 0
+      },
+      "neutral_by_label": {
+        "0": [
+          29,
+          55
+        ],
+        "1": [
+          30,
+          40
+        ]
+      },
+      "neutral_clip_auc": {
+        "auc": 0.6534090909090909,
+        "ci95": [
+          0.41058531746031746,
+          0.8718055555555555
+        ]
+      },
+      "raw_answer_examples": [
+        "No.",
+        "Yes."
+      ]
     }
   },
   "decoy": {

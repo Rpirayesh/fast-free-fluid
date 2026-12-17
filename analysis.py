@@ -105,11 +105,15 @@ def main():
 
     def iv(x):
         return None if x in ('', None) else int(float(x))
+    new_format = 'label_pos' in lf[0]
     pos, neg = [], []
     for e in lf:
-        d, t, fl = iv(e['det']), iv(e['det_true']), iv(e['det_flip'])
-        pos.append(t if d == 1 else fl)
-        neg.append(fl if d == 1 else t)
+        if new_format:
+            pos.append(iv(e['label_pos'])); neg.append(iv(e['label_neg']))
+        else:  # first run: det_true / det_flip relative to the detector's own call
+            d, t, fl = iv(e['det']), iv(e['det_true']), iv(e['det_flip'])
+            pos.append(t if d == 1 else fl)
+            neg.append(fl if d == 1 else t)
     pos, neg = np.array(pos), np.array(neg)
     det = np.array([iv(e['det']) for e in lf])
     switch = (pos == 1) & (neg == 0)
@@ -121,7 +125,7 @@ def main():
     bs = [np.mean(props[rng.integers(0, len(props), len(props))]) for _ in range(50000)]
     src = np.array(['FASH' if e['file'].startswith('fash') else 'edus2' for e in lf])
     flip_given = 1 - det
-    flip_follow = np.array([iv(e['det_flip']) for e in lf]) == flip_given
+    flip_follow = np.where(det == 1, neg == 0, pos == 1)
     region = [e for e in lf if e['box_true'] != '']
     out['vlm'] = {
         'n_frames': len(lf), 'n_clips': len(per),
@@ -144,6 +148,28 @@ def main():
             'box_decoy_yes': int(sum(iv(e['box_decoy']) for e in region)),
             'region_frames_passing_rule': int(sum(iv(e['det']) for e in region))},
     }
+
+    if new_format:
+        def pair(a, b, rows=lf):
+            x = [(iv(e[a]), iv(e[b])) for e in rows if e.get(a, '') != '' and e.get(b, '') != '']
+            return {'n': len(x), 'yes_yes': sum(p == (1, 1) for p in x), 'yes_no': sum(p == (1, 0) for p in x),
+                    'no_yes': sum(p == (0, 1) for p in x), 'no_no': sum(p == (0, 0) for p in x)}
+        keys = [k for k in lf[0] if k + '_raw' in lf[0]]
+        out['vlm']['controls'] = {
+            'yes_counts': {k: [int(sum(iv(e[k]) or 0 for e in lf if e.get(k, '') != '')),
+                               int(sum(1 for e in lf if e.get(k, '') != ''))] for k in keys},
+            'unparsed': {k: int(sum(1 for e in lf if e.get(k + '_raw', '') != '' and e.get(k, '') == ''))
+                         for k in keys},
+            'neutral_present_vs_absent': pair('neutral', 'neutral_absent'),
+            'plain_vs_neutral': pair('plain', 'neutral'),
+            'blank_label_pos_vs_neg': pair('blank_label_pos', 'blank_label_neg'),
+            'image_vs_blank_plain': pair('plain', 'blank_plain'),
+            'neutral_by_label': {str(l): [int(sum(iv(e['neutral']) for e in lf if int(e['label']) == l)),
+                                          int(sum(1 for e in lf if int(e['label']) == l))] for l in (0, 1)},
+            'neutral_clip_auc': RD.auc_ci(*zip(*[(int(next(e['label'] for e in lf if e['file'] == f)),
+                                                  np.mean([iv(e['neutral']) for e in lf if e['file'] == f]))
+                                                 for f in sorted({e['file'] for e in lf})])),
+            'raw_answer_examples': sorted({e[k + '_raw'] for e in lf for k in keys if e.get(k + '_raw')})[:40]}
 
     # ---- decoy geometry (recomputed deterministically on the same frames)
     geo = []

@@ -1,0 +1,14 @@
+{
+  "query": "free fluid FAST ultrasound Morison pouch hemoperitoneum anechoic appearance",
+  "chunk_ids": [
+    29,
+    1,
+    11
+  ],
+  "chunks": [
+    "ter 200 examinations (26). In our model, the accuracy of locating Morison\u2019s pouch reached 94.05 and 91.35% in the validation and test sets, respectively. The automated feedback and instruction system is believed to assist inexperienced sonographers improve their interpretation ability and image acquisition skills. Free-\ufb02uid detection by ultrasound could be used in both trauma and non-trauma patients and could have a broad impact on patient care across a wide range of medical settings (28). In addition, AI model-assisted real-time ultrasound could enhance the diagnostic performance of FAST when used by paramedics or during an emergency. Using FAST examination in the pre- hospital stage can signi\ufb01cantly improve the outcomes of blunt abdominal trauma (5). However, to obtain the bene\ufb01ts of AI ",
+    "Y, Chiu I-M, Hsu M-Y, Pan H-Y, Tsai C-M and Lin C-HR (2021) Deep Learning Assisted Detection of Abdominal Free Fluid in Morison\u2019s Pouch During Focused Assessment With Sonography in Trauma. Front. Med. 8:707437. doi: 10.3389/fmed.2021.707437 Deep Learning Assisted Detection of Abdominal Free Fluid in Morison\u2019s Pouch During Focused Assessment With Sonography in Trauma Chi-Yung Cheng 1,2, I-Min Chiu 1,2*, Ming-Ya Hsu 2, Hsiu-Yung Pan 1, Chih-Min Tsai 3 and Chun-Hung Richard Lin 2* 1 Department of Emergency Medicine, Kaohsiung Chang Gung Memorial Hospital, Chang Gung University College of Medicine, Kaohsiung, Taiwan, 2 Department of Computer Science and Engineering, National Sun Yat-sen University, Kaohsiung, Taiwan, 3 Department of Pediatrics, Kaohsiung Chang Gung Memorial Hospital, Chang Gun",
+    "retation between emergency medicine (EM) residents and model performance, 10 registered EM residents were recruited for the trial from hospital personnel. Each EM resident had received at least a 1-year training course in the ED. The result for the EM residents\u2019 ultrasound \ufb01nding interpretation of the test set was compared to that of the DL model in terms of accuracy, sensitivity, and speci\ufb01city. Data Pre-processing and Labeling All collected ultrasound videos were \ufb01rst converted to still images at a rate of 10 frames per second with an initial size of 800 \u00d7 600 pixels. Subsequently, each image was reviewed by 4 ultrasound instructors in the hospital to determine whether it was positive or negative for free-\ufb02uid detection. A feedback labeling for the standard Morison\u2019s pouch view was subse"
+  ],
+  "sha256": "cb4b9542d7f216eee7bf19c42818c50f5ded162493ad0aee1a70b4b2ac35f6b9"
+}
